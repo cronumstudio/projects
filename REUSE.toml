@@ -1,0 +1,19 @@
+# Licensing information for tools that read REUSE (https://reuse.software).
+# The code is under AGPL-3.0-only (LICENSE), with the additional terms in NOTICE.md.
+# The files below are not under the AGPL: Cronum Studio brand files, and a test file of another
+# project, kept under its own licence.
+version = 1
+
+[[annotations]]
+path = "public/icons/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Martin Andersen (Cronum Studio)"
+SPDX-License-Identifier = "LicenseRef-Cronum-Brand"
+
+# GanttProject's own sample file, as its repository has it, to test the import of .gan files
+# (test/import-gan.test.js): GPL-3.0-or-later, which the AGPL-3.0 allows alongside.
+[[annotations]]
+path = "test/fixtures/gan/house-building.gan"
+precedence = "override"
+SPDX-FileCopyrightText = "2003-2026 BarD Software s.r.o. and the GanttProject contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"

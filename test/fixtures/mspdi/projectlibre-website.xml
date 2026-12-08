@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small schedule written by hand for Projects' tests, the way ProjectLibre saves one with
+     File › Save As › MS Project XML: no GUID, a 7.5-hour day, the hierarchy in OutlineNumber alone,
+     a link with no type (finish to start) and a phase before a milestone. -->
+<Project xmlns="http://schemas.microsoft.com/project">
+  <Name>website.pod</Name>
+  <StartDate>2026-05-04T08:00:00</StartDate>
+  <FinishDate>2026-05-15T17:00:00</FinishDate>
+  <MinutesPerDay>450</MinutesPerDay>
+  <Tasks>
+    <Task><UID>1</UID><ID>1</ID><Name>Website</Name><OutlineNumber>1</OutlineNumber><Summary>1</Summary><Start>2026-05-04T08:00:00</Start><Finish>2026-05-15T17:00:00</Finish></Task>
+    <Task><UID>2</UID><ID>2</ID><Name>Design</Name><OutlineNumber>1.1</OutlineNumber><Start>2026-05-04T08:00:00</Start><Finish>2026-05-06T16:30:00</Finish><Duration>PT22H30M0S</Duration><PercentComplete>20</PercentComplete></Task>
+    <Task><UID>3</UID><ID>3</ID><Name>Build</Name><OutlineNumber>1.2</OutlineNumber><Start>2026-05-11T08:00:00</Start><Finish>2026-05-15T17:00:00</Finish><Duration>PT37H30M0S</Duration><Priority>200</Priority>
+      <PredecessorLink><PredecessorUID>2</PredecessorUID><LinkLag>9000</LinkLag><LagFormat>7</LagFormat></PredecessorLink></Task>
+    <Task><UID>4</UID><ID>4</ID><Name>Launch</Name><OutlineNumber>2</OutlineNumber><Milestone>1</Milestone><Start>2026-05-15T17:00:00</Start><Finish>2026-05-15T17:00:00</Finish>
+      <PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type></PredecessorLink></Task>
+  </Tasks>
+</Project>

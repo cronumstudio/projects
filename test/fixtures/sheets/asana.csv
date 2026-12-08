@@ -1,0 +1,9 @@
+Task ID,Created At,Completed At,Last Modified,Name,Section/Column,Assignee,Assignee Email,Start Date,Due Date,Tags,Notes,Projects,Parent task,Blocked By (Dependencies),Blocking (Dependencies)
+1209611460000101,2026-11-02,2026-11-06,2026-11-06,Write the brief,Planning,Ana García,ana@example.com,2026-11-02,2026-11-06,,"Goals, audience and budget.
+One page.",Spring campaign,,,1209611460000102
+1209611460000102,2026-11-02,,2026-11-20,Pick the channels,Planning,Luis Pérez,luis@example.com,2026-11-09,2026-11-13,Research,,Spring campaign,,1209611460000101,"1209611460000104,1209611460000105"
+1209611460000103,2026-11-03,2026-11-10,2026-11-10,Ask for quotes,Planning,Luis Pérez,luis@example.com,,2026-11-10,,,Spring campaign,Pick the channels,,
+1209611460000104,2026-11-03,,2026-11-25,Design the ads,Production,Marta Ruiz,marta@example.com,2026-11-16,2026-11-27,Design,"Two sizes: square and story.",Spring campaign,,1209611460000102,1209611460000106
+1209611460000105,2026-11-03,,2026-11-25,Write the copy,Production,Ana García,ana@example.com,2026-11-16,2026-11-20,,,Spring campaign,,1209611460000102,1209611460000106
+1209611460000106,2026-11-04,,2026-11-04,Launch the campaign,Launch,,,,2026-12-01,Milestone,,Spring campaign,,"1209611460000104,1209611460000105",
+1209611460000107,2026-11-04,,2026-11-04,Check the first week,Launch,Ana García,ana@example.com,2026-12-07,2026-12-11,,,Spring campaign,,1209611460000106,

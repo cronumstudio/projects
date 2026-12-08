@@ -1,0 +1,84 @@
+# Projects — development compose.
+#
+# This file is for working on Projects on its own: it mounts the code from this
+# folder into the container and restarts the server when server/ changes, so
+# there is no rebuild for every edit. It is not a way to self-host: to run
+# Projects for real, run Cronum Work (https://github.com/cronumstudio/work),
+# which includes this module.
+#
+#   docker compose -f docker-compose.dev.yml up -d --build
+#
+# The values come from a .env file next to this one (copy .env.example); every
+# one has a default, so it also starts without it.
+#
+services:
+  proyectos:
+    build: .
+    container_name: proyectos
+    restart: unless-stopped
+    # Normal start. `node --watch` is NOT used here: the changed-file signal
+    # travels through inotify, which doesn't reach the container when the code
+    # is edited over a network share, so Node's watcher would wait for a
+    # doorbell nobody rings. Reloading is done by polling (HOT_RELOAD below).
+    command: ["node", "server/index.js"]
+    ports:
+      # host:container. Set HOST_PORT in .env if 3457 is taken on the host.
+      - "${HOST_PORT:-3457}:3457"
+    volumes:
+      # The SQLite database lives in data/proyectos.db, and the tasks' photos
+      # and PDFs in data/uploads/. DATA_PATH and PROJECT_PATH are only needed
+      # where the Docker tool doesn't resolve relative paths (see .env.example).
+      - ${DATA_PATH:-./data}:/data
+
+      # --- Live code ------------------------------------------------------
+      # The container reads the code from these folders instead of the one
+      # inside the image, so there is no need to rebuild for every change:
+      #   · public/ (web) → reload the page and that's it
+      #   · server/ (API) → the server restarts on its own (2 s), without rebuilding
+      - ${PROJECT_PATH:-.}/server:/app/server:ro
+      - ${PROJECT_PATH:-.}/public:/app/public:ro
+      # Maintenance tools (copies of the data), so they can be used with
+      # "docker exec" without rebuilding the image.
+      - ${PROJECT_PATH:-.}/scripts:/app/scripts:ro
+      # The version number the app shows comes from here. Without mounting it,
+      # the container reads the image's and announces forever the version it
+      # was built with, however much the code is updated.
+      - ${PROJECT_PATH:-.}/package.json:/app/package.json:ro
+    environment:
+      TZ: ${TZ:-UTC}
+      # Language for people whose language the server doesn't know yet (en, es,
+      # fr, de or it; English if empty). See .env.example.
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-}
+      PORT: 3457
+      # Hot reload: checks every two seconds whether anything in server/ has
+      # changed and, if so, restarts itself. That way a `docker restart` is no
+      # longer needed for every server change. It only makes sense with the
+      # code mounted from outside, which is what this compose does.
+      HOT_RELOAD: ${HOT_RELOAD:-true}
+      BASE_URL: ${BASE_URL:-http://localhost:3457}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      # Empty: a random password is printed once in the log on the first start.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Empty: generated on the first start and kept in the database.
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # From this hour (local, TZ) the daily summary of dates goes out.
+      DIGEST_HOUR: ${DIGEST_HOUR:-8}
+      # Secure cookies: automatic if BASE_URL starts with https://
+      SECURE_COOKIES: ${SECURE_COOKIES:-}
+      # Plans: empty, nothing is limited (see .env.example).
+      PLANS: ${PLANS:-}
+      DEFAULT_PLAN: ${DEFAULT_PLAN:-}
+      # Owner of the data files (optional; see .env.example)
+      PUID: ${PUID:-}
+      PGID: ${PGID:-}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3457/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

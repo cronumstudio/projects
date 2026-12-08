@@ -1,0 +1,19 @@
+{
+  "name": "projects",
+  "version": "0.148.2",
+  "private": true,
+  "description": "Self-hosted project management with a Gantt chart, a PWA and a remote MCP server",
+  "license": "AGPL-3.0-only",
+  "author": { "name": "Martin Andersen (Cronum Studio)", "url": "https://cronumstudio.com" },
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch scripts/dev.js",
+    "test": "node --import ./server/suite/tools/web-resolve.mjs --test test/*.test.js && node scripts/smoke-test.js",
+    "i18n": "node server/suite/tools/i18n.mjs app ."
+  },
+  "dependencies": {}
+}

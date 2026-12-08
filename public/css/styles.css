@@ -1,0 +1,1136 @@
+/* =========================================================
+   Projects — what is its own, over the suite's web kit
+   (/suite/tokens.css and /suite/kit.css, linked before this file):
+   the frame, sign-in, Settings, notices and the brand's colours and
+   fonts are the kit's. What is here is the sidebar's projects, the
+   views (Next, a project as a list, a Gantt or a dashboard, every
+   project at once), the task and Projects' own dialogs.
+   No preprocessor and no build: native CSS variables and nothing else.
+   ========================================================= */
+
+/*
+ * Projects' colours over the kit's: the accent is the Projects magenta from
+ * tokens.css (#B0308E on light, #E67FCB with ink on dark), the greys have its
+ * hue, and yolk (--kit-now) marks "now" (the today line) and nothing else.
+ * Both themes come from the kit, which follows <html data-theme>; the sheet
+ * names the kit's variables (--kit-accent, --kit-panel, --kit-muted,
+ * --look-r-md…) and keeps names of its own only for what is Projects' own.
+ */
+:root {
+  /* A task's state colours. They are the same in the list and in the Gantt:
+     the colour means the same thing wherever you look at it. */
+  --state-done: #8a9099;
+  --state-overdue: #d13438;
+  --state-at-risk: #e8a33d;
+  --state-blocked: #7b61c9;
+  --state-in-progress: var(--kit-accent);
+  --state-upcoming: #b9c0c8;
+  --state-undated: #b9c0c8;
+  /* A state written in words (overdue, at risk, blocked) and the soft ground of its chip: the
+     kit's, which read 4.5:1 on the page, a panel and that ground, light and dark (suite-core's
+     web-kit.test.js measures them). The vivid ones above stay for bars, dots and borders. */
+  --state-overdue-text: var(--kit-danger);
+  --state-overdue-soft: var(--kit-danger-soft);
+  --state-at-risk-text: var(--kit-warn);
+  --state-at-risk-soft: var(--kit-warn-soft);
+  --state-blocked-text: var(--kit-color-violet);
+  --state-blocked-soft: color-mix(in srgb, var(--kit-color-violet) 14%, var(--kit-panel));
+  /* The critical path, in blue: the pink it had before was mistaken for the
+     magenta accent, and red already means "overdue". */
+  --critical: #1f5fbf;
+  /* A task row's shadow, Tasks' (its --shadow-1): the rows look the same in both modules. */
+  --row-shadow: 0 1px 2px rgba(40, 24, 16, .06), 0 1px 3px rgba(40, 24, 16, .1);
+}
+
+/* The dark palette is the kit's, which hangs from data-theme like this one
+   (theme.js resolves it before the first paint). Only what is Projects' own
+   changes here. */
+:root[data-theme="dark"] {
+  --critical: #6ea2f0;
+  --state-upcoming: #51474f;
+  --state-undated: #51474f;
+  --row-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+/* The Clean look keeps its rows as they were, without one. */
+:root[data-look="clean"] { --row-shadow: none; }
+
+/* The reset (box-sizing, [hidden], fonts of controls, selected text), the
+   body's font and colours, and the page that stays put under the frame are the kit's. */
+
+/* Installed on an iPhone that only draws part of the screen (the kit's markCroppedCanvas): the
+   strip it leaves below already keeps the home indicator clear, so no room is kept for it
+   inside as well. The strip shows the body's background, the same as the add bar's. */
+:root[data-canvas="cropped"] { --kit-safe-bottom: 0px; }
+
+/* --------------------------------- fields -------------------------------- */
+
+/* Buttons, fields, chips, swatches, round checks, avatars, group headings and
+   empty views are the kit's (kit-btn, kit-field, kit-chip…). What is here is
+   only how Projects places them. */
+/* One column that may shrink: an input's own width (an email field's is ~235 px) never pushes
+   its dialog or the task's panel wider than it is. */
+:is(.form, .detail) .kit-field { grid-template-columns: minmax(0, 1fr); }
+
+/* --------------------------------- frame --------------------------------- */
+
+/*
+ * The kit's frame (shell.js) with Projects in it (frame.js). From 960 px the
+ * task opens as a column on the right of the view, and the view takes the
+ * whole width while none is open: the Gantt needs it. Below, the kit's two
+ * screens.
+ *
+ * The sidebar's width is the kit's variable, not a number of Projects' own: in
+ * a host (Cronum Work) the kit makes it wider, for the rail of modules beside
+ * it. On its own the variable isn't set and it is 260 px, as always.
+ */
+/*
+ * The frame is the container Projects' own narrow layouts ask about too (the
+ * task's fields, the Gantt's names column): its width, not the screen's. On its
+ * own the frame is the whole page and nothing changes; in a window of Cronum
+ * Work it is the window, which can be narrow on a wide screen.
+ */
+.kit-app.projects-frame { container-name: kit-app projects; }
+
+/*
+ * From 960 px the task opens as a column on the right of the view, which takes the whole width
+ * while none is open, folded or not: the kit's `detail: 'column'` (kit.css, frame.js).
+ */
+
+/* The view and the task fill their pane, and scroll inside it themselves. */
+.kit-app .kit-pane.projects-pane { overflow: hidden; }
+.kit-app .kit-pane.projects-pane:not([hidden]) { flex-direction: column; }
+.kit-app[data-screen="list"] .kit-pane--list.projects-pane,
+.kit-app[data-screen="detail"] .kit-pane--detail.projects-pane { display: flex; }
+@container kit-app (min-width: 960px) {
+  .kit-app.projects-frame .kit-pane--list.projects-pane { display: flex; }
+  .kit-app.projects-frame[data-task] .kit-pane--detail.projects-pane { display: flex; }
+}
+
+.main {
+  /* What sticks inside it (the chart's dates, the add bar) goes as far as this to sit flush
+     against the edges: a sticky box stops at the padding, and the chart showed through the gap. */
+  --main-pad: var(--look-gutter);
+  --main-top: var(--main-pad);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--main-top) var(--main-pad) calc(var(--main-pad) + var(--kit-safe-bottom));
+}
+/* In the Clean look the head has no line under it: the room under its title is the view's top,
+   and with the view's own on top of it the first chip sat far below the title. */
+:root[data-look="clean"] .kit-head + .main { --main-top: 0px; }
+
+/* The safety net against a blank screen (main.js): centred over everything. */
+.boot-failed { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--kit-bg); }
+
+/* ----------------------------- state colours ----------------------------- */
+
+/* --state-color paints bars and borders; --state-text, the state in words (.task__state). */
+.state-done { --state-color: var(--state-done); --state-text: var(--kit-muted); }
+.state-overdue { --state-color: var(--state-overdue); --state-text: var(--state-overdue-text); }
+.state-at_risk { --state-color: var(--state-at-risk); --state-text: var(--state-at-risk-text); }
+.state-blocked { --state-color: var(--state-blocked); --state-text: var(--state-blocked-text); }
+.state-in_progress { --state-color: var(--state-in-progress); --state-text: var(--kit-accent); }
+.state-upcoming { --state-color: var(--state-upcoming); --state-text: var(--kit-muted); }
+.state-undated { --state-color: var(--state-undated); --state-text: var(--kit-muted); }
+
+/* -------------------------------- sidebar -------------------------------- */
+
+.projects-nav__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.projects-nav__empty { margin: 4px 10px; font-size: var(--look-subhead); color: var(--kit-muted); }
+/* A project is the kit's entry (navItem): its emoji, the kit's shared mark, its name over a thin
+   bar of its progress, and how many are overdue. The bar sits in the entry's lower padding, so the
+   row is as tall as every module's entry (36 px). */
+.projects-nav__project .kit-nav__body > .progress { position: absolute; inset-inline: 0; inset-block-end: -4px; height: 3px; }
+/* A project among the search's results: its emoji, as the sidebar had it. */
+.found__icon { font-size: max(17px, var(--look-body)); flex: 0 0 auto; width: 22px; text-align: center; }
+.projects-nav__project .kit-nav__count { background: var(--state-overdue); color: #fff; border-radius: 999px; padding: 0 7px; font-weight: 600; }
+
+/* ----------------------------- progress bar ------------------------------ */
+
+.progress {
+  display: block;
+  height: 5px;
+  border-radius: var(--look-r-xs);
+  background: var(--kit-hover);
+  overflow: hidden;
+}
+/* The fill takes the project's colour when it has one; otherwise, the app's.
+   That is what makes them tell apart at a glance in the sidebar list. */
+.progress__fill { display: block; height: 100%; background: var(--bar-color, var(--kit-accent)); }
+.progress--thin { width: 46px; flex: 0 0 auto; }
+
+/* -------------------------------- "Next" --------------------------------- */
+
+.filter-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+/* In the view's head (paintViewHead), under its line: «Only mine» and a project's views stay in sight. */
+.kit-head > :is(.filter-bar, .view-bar) { margin: 8px 0 0; }
+
+/* View on the left, scale on the right, and apart: they are two different
+   things and together they read as a single row of identical buttons. */
+.view-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.view-bar__scale { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gantt__settings { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* The pills (Only mine, the views, the chart's scale) are the kit's chips to press
+   (kit-chip--large, aria-pressed); a group's heading is the kit's (kit-group-title),
+   in the colour of what it gathers. */
+.group--overdue { color: var(--state-overdue-text); }
+.group--blocked { color: var(--state-blocked-text); }
+.group__count {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--kit-hover);
+  color: var(--kit-muted);
+  font-size: var(--look-caption);
+}
+
+/* ------------------------------- task list -------------------------------- */
+
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+/* As the kit's list row and Tasks' (.task-inner): across, the check 15px in from the row's edge,
+   its 3px state stripe counted, and 12px between it and the title; up and down 11px, and the
+   shadow of Tasks' row (--row-shadow, above). Open in the detail, the kit's soft background
+   (.kit-list-row[aria-current], views.js), its state stripe kept. */
+.task {
+  display: flex;
+  align-items: center;
+  gap: max(12px, var(--look-row-gap));
+  padding: var(--look-row-y) 14px var(--look-row-y) 12px;
+  border: 1px solid var(--kit-border);
+  border-inline-start: 3px solid var(--state-color, var(--kit-border));
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  box-shadow: var(--row-shadow);
+  cursor: pointer;
+}
+/* The open one keeps its soft background under the pointer, as Notes' row. */
+.task:not([aria-current="true"]):hover { background: var(--kit-hover); }
+.task.is-done .task__title { text-decoration: line-through; color: var(--kit-muted); }
+.tasks--tree .task { margin-inline-start: var(--indent, 0); }
+
+.task__body { flex: 1; min-width: 0; display: grid; gap: 3px; }
+/* A long title wraps onto more lines, as Tasks' (rule 17 of the kit's web-kit.md). */
+.task__title { min-width: 0; overflow-wrap: anywhere; }
+.task__milestone { color: var(--kit-accent); }
+
+.task__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--look-footnote);
+  color: var(--kit-muted);
+}
+.task__state { color: var(--state-text, var(--kit-muted)); font-weight: 600; }
+
+.project-tag { display: inline-flex; align-items: center; gap: 4px; }
+.project-tag::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--project-color, var(--kit-muted));
+}
+.blocked-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--state-blocked-soft);
+  color: var(--state-blocked-text);
+}
+
+.priority { padding: 1px 7px; border-radius: 999px; font-weight: 600; }
+.priority--urgent { background: var(--state-overdue); color: #fff; }
+.priority--high { background: var(--state-overdue-soft); color: var(--state-overdue-text); }
+.priority--medium { background: var(--state-at-risk-soft); color: var(--state-at-risk-text); }
+.priority--low { background: var(--kit-hover); }
+
+/* --------------------------------- board ---------------------------------- */
+
+/*
+ * Four columns side by side, one per status, each with its colour on top; from
+ * 800 px of its own width down (a phone, a narrow window of Cronum Work, the
+ * task open beside it), one at a time under four buttons that carry each one's
+ * count and take a card dropped on them. Below 190 px a column broke its
+ * cards' words in two. Never sideways scrolling: a column fills the width it has.
+ */
+.board-frame { container: board / inline-size; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.board__tabs { display: none; }
+
+.board__column--todo { --column-color: var(--kit-muted); }
+.board__column--doing, .board__tab--doing { --column-color: var(--state-in-progress); }
+.board__column--waiting, .board__tab--waiting { --column-color: var(--state-blocked); }
+.board__column--done, .board__tab--done { --column-color: var(--state-done); }
+.board__tab--todo { --column-color: var(--kit-muted); }
+
+.board__column {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  min-height: 140px;
+  padding: 10px;
+  border-radius: var(--look-r-md);
+  border-top: 3px solid var(--column-color);
+  background: color-mix(in srgb, var(--kit-hover) 70%, transparent);
+}
+.board__head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.board__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--look-subhead);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.board__count {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--kit-panel);
+  color: var(--kit-muted);
+  font-size: var(--look-caption);
+  font-variant-numeric: tabular-nums;
+}
+/* Over its limit: the count in red until it is kept again (board.js says it in words below the head). */
+.is-over .board__count { background: var(--state-overdue); color: #fff; font-weight: 600; }
+.board__over { margin: 0; font-size: var(--look-footnote); color: var(--state-overdue-text); }
+.board__limit { margin-inline-end: -4px; }
+.board__limit-text { display: none; }
+
+.board__cards { gap: 6px; }
+.board__empty {
+  padding: 14px 8px;
+  border: 1px dashed var(--kit-border-strong);
+  border-radius: var(--look-r-md);
+  color: var(--kit-muted);
+  font-size: var(--look-footnote);
+  text-align: center;
+}
+.board__more { justify-self: center; }
+
+/* A card is the list's row, with its title whole (three lines at most) and its details below. */
+.task--card { align-items: flex-start; flex-wrap: wrap; padding: 9px 10px; }
+.task--card .task__title {
+  /* What hides the lines after the third: the list's title, which wraps whole, has no overflow of its own. */
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.task--card .task__meta { gap: 4px 8px; }
+.task--card .progress--thin { flex-basis: 100%; width: auto; order: 9; margin-inline-start: 30px; }
+.task__phase {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+@container board (max-width: 800px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .board__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .board__tab {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 2px 7px;
+    border: 1px solid var(--kit-border);
+    border-bottom: 3px solid var(--column-color);
+    border-radius: var(--look-r-md);
+    background: var(--kit-panel);
+    color: var(--kit-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .board__tab[aria-pressed="true"] { background: color-mix(in srgb, var(--column-color) 16%, var(--kit-panel)); border-color: var(--column-color); }
+  .board__tab-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* The caption's size: four names fit across a 320 px phone in every language. */
+    font-size: var(--look-caption);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .board__tab .board__count { background: var(--kit-hover); }
+  .board__tab.is-over .board__count { background: var(--state-overdue); }
+  /* Only the column chosen above; its head keeps the limit's button and what goes over it. */
+  .board__column { display: none; border-top: 0; padding: 0; background: none; min-height: 0; }
+  .board[data-column="todo"] .board__column--todo,
+  .board[data-column="doing"] .board__column--doing,
+  .board[data-column="waiting"] .board__column--waiting,
+  .board[data-column="done"] .board__column--done { display: grid; }
+  .board__name, .board__column .board__count { display: none; }
+  .board__head:not(:has(.board__limit)) { display: none; }
+  .board__head { justify-content: flex-end; min-height: 0; }
+  .board__limit {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-height: 32px;
+    gap: 6px;
+    padding-inline: 8px;
+    margin: 0;
+    color: var(--kit-muted);
+    font-size: var(--look-footnote);
+  }
+  .board__limit-text { display: inline; }
+}
+
+/* ----------------------------- project header ----------------------------- */
+
+.project {
+  padding: 4px 0 max(16px, var(--look-head-y));
+  border-bottom: 1px solid var(--kit-border);
+  margin-bottom: 16px;
+  display: grid;
+  gap: 12px;
+}
+.project__icon {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--look-r-lg);
+  background: color-mix(in srgb, var(--project-color, var(--kit-accent)) 18%, transparent);
+  font-size: max(26px, var(--look-title1));
+  line-height: 1;
+}
+/* On a phone the view's name may take two lines: beside ☰, the project's icon and "…", one line left
+   "Kitchen renovation" as "Kitchen reno…" at 320 px, and the name is nowhere else on the screen.
+   Longer than two lines, it ends in … on the second. */
+@container kit-head (max-width: 419px) {
+  .kit-head[data-pane="list"] .kit-head__title {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    white-space: normal; overflow-wrap: break-word;
+  }
+}
+.project__description { margin: 0; color: var(--kit-muted); font-size: var(--look-callout); }
+
+.project__metrics { display: flex; flex-wrap: wrap; gap: 22px; }
+.metric { display: grid; gap: 3px; min-width: 84px; }
+.metric__label { font-size: var(--look-footnote); color: var(--kit-muted); }
+.metric__value { font-size: max(17px, var(--look-headline)); font-weight: 600; }
+.metric__note { font-size: var(--look-footnote); }
+.metric.is-alert .metric__value, .is-alert { color: var(--state-overdue-text); }
+.metric.is-warning .metric__value { color: var(--state-at-risk-text); }
+
+/* Its people wrap: ten avatars and their gaps are wider than the 288 px a 320 px phone leaves. */
+.team { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* -------------------------------- add bar --------------------------------- */
+
+/*
+ * The kit's card (addBar, views.js), the same as Tasks', on a band of the page's colour that
+ * sticks to the view's foot: it goes over the chart, and the chart's rows never show around it.
+ * The card sits as far from the foot as Tasks' does, a card at every width: the band follows the
+ * view's last row when the view is short, so the sheet Tasks' bar becomes on a phone (always at the
+ * screen's foot) would float in the middle of the screen here.
+ */
+.add-task {
+  position: sticky;
+  bottom: 0;
+  /* Above the chart it slides over: its bars, arrows and names stay inside it (.gantt). */
+  z-index: 2;
+  margin-top: 16px;
+  /* Down to the view's very edge (below), keeping the home indicator's room inside. */
+  padding: 12px 0 max(16px, var(--kit-safe-bottom));
+  background: linear-gradient(to top, var(--kit-bg) 70%, transparent);
+}
+.add-task .kit-add-bar { margin: 0; }
+/* The view ends with the bar flush against its foot. With the view's padding below it, the bar
+   floated that much above the bottom and the chart's rows showed through the gap. */
+.main:has(> .add-task:last-child) { padding-bottom: 0; }
+
+/* --------------------------------- detail --------------------------------- */
+
+.detail {
+  flex: 1;
+  min-height: 0;
+  background: var(--kit-panel);
+  overflow-y: auto;
+  padding: 12px var(--look-gutter) calc(24px + var(--kit-safe-bottom));
+  display: grid;
+  /* One column that never grows past the panel. A plain grid column is as wide
+     as its widest content, and a dropdown is as wide as its longest option: a
+     long task title in the dependencies, or "Duration only (let the app place
+     it)", stretched everything to 600 px and the panel scrolled
+     sideways. minmax(0, …) lets the columns shrink; the controls follow. */
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+}
+.detail select, .detail input, .detail textarea { min-width: 0; max-width: 100%; }
+
+.detail__breadcrumb { color: var(--kit-muted); font-size: var(--look-footnote); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The title is one of the kit's fields, in a heading's size and two lines high (not a notes box's). */
+.kit-field > .detail__title { min-height: 0; font-size: 17px; font-weight: 600; }
+:root[data-look="clean"] .kit-field > .detail__title { font-size: var(--look-title2); }
+.detail__title:hover:not([disabled]) { border-color: var(--kit-muted); }
+.detail__title[disabled] { background: transparent; border-color: transparent; }
+
+.detail__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.detail__state { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* The state in words on a lighter tint than the kit's chip (16 %): amber reads 4.5:1 on it. */
+.detail__state .kit-chip--tint { background: color-mix(in srgb, var(--kit-chip) 12%, var(--kit-panel)); }
+.detail__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.detail__note { color: var(--kit-muted); font-size: var(--look-footnote); font-weight: 400; }
+.detail__pct { font-weight: 600; }
+.detail__footer { margin: 0; color: var(--kit-muted); font-size: var(--look-footnote); }
+.detail__footer:empty { display: none; }
+/* Who made it and who changed it (the kit's stamps), at the very end, apart from what it says. */
+.detail__stamps { padding-top: 10px; border-top: 1px solid var(--kit-border); }
+/* «Do it with Croc» (croc.js): a quiet button of the kit, Croc's own icon before its label. */
+.detail__croc-icon { width: 18px; height: 18px; flex: none; }
+/* «Milestone» (views.js milestoneSwitch), the first thing of «When»: the kit's switch, a breath
+   above the dates; for whoever only reads the project it shows, faded, and doesn't move. */
+.detail__milestone { margin-bottom: 10px; }
+.detail .kit-switch[disabled] { opacity: .5; cursor: default; }
+
+.notice {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--look-r-md);
+  font-size: var(--look-footnote);
+}
+.notice--blocked {
+  background: var(--state-blocked-soft);
+  color: var(--state-blocked-text);
+}
+.notice--conflict {
+  background: var(--state-overdue-soft);
+  color: var(--state-overdue-text);
+}
+
+/* ------------------------------ dependencies ------------------------------ */
+
+.time__duration { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+/* The kit's fields (kit-input), as wide as what they hold. */
+.time__duration .kit-input { width: auto; flex: none; }
+.time__number.kit-input { width: 76px; }
+.notice--floating {
+  background: var(--state-at-risk-soft);
+  color: var(--state-at-risk-text);
+  margin-top: 10px;
+}
+
+.placement__order { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.placement__order .kit-hint { flex: 1; }
+/* A hint of a block of the task, as a paragraph of its own: a breath above it. */
+.detail__block > p.kit-hint { margin-top: 8px; }
+
+.dependencies__section { margin-bottom: 12px; }
+/* Its heading is the kit's small capitals (kit-eyebrow). */
+.dependencies__section h4 { margin: 0 0 6px; }
+/* Two rows: each dropdown full width, and below them the wait and the button. */
+.dependencies__add {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+/* The kit's fields (kit-input), each dropdown on a line of its own. */
+.dependencies__add select { grid-column: 1 / -1; min-width: 0; }
+.dependencies__wait { display: flex; align-items: center; gap: 6px; }
+.dependencies__lag.kit-input { width: 72px; }
+
+/* ---------------------------- reschedule dates ---------------------------- */
+
+.reschedule { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.reschedule li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  font-size: var(--look-subhead);
+}
+:root[data-look="clean"] .reschedule li { padding-block: var(--look-row-y); }
+.reschedule__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reschedule__from { color: var(--kit-muted); text-decoration: line-through; }
+.reschedule__arrow { color: var(--kit-muted); }
+.reschedule__to { font-weight: 600; }
+.reschedule__days {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--state-at-risk-soft);
+  color: var(--state-at-risk-text);
+  font-size: var(--look-caption);
+  font-weight: 600;
+}
+
+.detail__block h3 { margin: 0 0 8px; font-size: var(--look-headline); }
+.breakdown { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.breakdown li { display: flex; align-items: center; gap: 8px; font-size: var(--look-body); }
+.breakdown li.is-done .breakdown__title { text-decoration: line-through; color: var(--kit-muted); }
+.breakdown__title {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.breakdown__title:hover { text-decoration: underline; }
+/* Only the field for adding a part. This rule used to be `.detail__breakdown
+   input`, and since the dependencies block reused that same class, it forced
+   a 100 % width on its days field: it ate the whole row and left the two
+   dropdowns at eighteen pixels, that is, a tiny arrow. */
+.breakdown__new {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-bg);
+}
+
+/* How many files a task has, on its row. Its detail's "Files" (`kit.files.title`) is the kit's (kit.css .kit-files). */
+.task__files { color: var(--kit-muted); font-size: var(--look-footnote); white-space: nowrap; }
+/* That "Files" as one more block of the detail: the grid's gap, and a heading like the others'. */
+.detail__body > .kit-files { margin-block-start: 0; }
+.detail__body > .kit-files > .kit-files__title { font-size: var(--look-headline); font-weight: 700; color: inherit; }
+
+/* In a narrow frame the task's fields go one under the other. */
+@container projects (max-width: 900px) {
+  .detail__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* -------------------------------- dialogs --------------------------------- */
+
+/* The kit's dialogs (ui.js openDialog, formDialog, confirmDialog), look included: the header, body
+   and footer with no lines, as in every module (web-kit.md, rule 13). Their widths are the kit's
+   too (a form 560 px, a question 420), and so are the phone's sheet, the backdrop and the keyboard. */
+
+.form { display: grid; gap: 14px; }
+.form h3 { margin: 6px 0 0; font-size: var(--look-headline); }
+.form__row { display: flex; gap: 10px; align-items: flex-end; }
+.form__row .kit-field { flex: 1; min-width: 0; }
+
+/* A project's trash (modals.js, trashDialog): what was thrown away, by whom and when, each with
+   its way back; on a phone the buttons go under the words rather than squeezing them. */
+.trash { display: grid; gap: 12px; }
+.trash p, .trash h4 { margin: 0; }
+.trash__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.trash__list li { display: flex; align-items: center; gap: var(--look-row-gap); flex-wrap: wrap; }
+.trash__what { flex: 1 1 200px; min-width: 0; display: grid; gap: 2px; }
+.trash__what strong { overflow-wrap: anywhere; }
+.trash__what small { color: var(--kit-muted); }
+.trash__thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; }
+.trash__actions { display: flex; gap: 6px; align-items: center; }
+/* "Empty trash" at the start of the dialog's foot, "Close" at its end, as in Tasks. */
+.trash__empty { margin-inline-end: auto; }
+
+/* =============================== DASHBOARD ================================ */
+
+.dashboard {
+  display: grid;
+  gap: 14px;
+  /* A card is 300 px at least, or the whole width when the view is narrower: a 320 px phone
+     leaves 288, and a card of 300 pushed the view sideways (in every look, not only Clean). */
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+}
+.card h3 { margin: 0 0 12px; font-size: var(--look-headline); }
+.card__note { margin: 10px 0 0; color: var(--kit-muted); font-size: var(--look-footnote); }
+
+/* The summary takes the full width: it is the first thing people look at. */
+.card--summary {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.dashboard__figures { display: flex; gap: 28px; flex-wrap: wrap; }
+
+.chart { display: block; max-width: 100%; overflow: visible; }
+/* Full width keeping the viewBox's proportion: if only the width is
+   stretched, the text inside gets distorted. */
+.chart--bars, .chart--burndown { width: 100%; height: auto; }
+/* A cap so that on a wide screen it doesn't grow until it looks silly. */
+.chart--burndown { max-width: 620px; }
+.card--wide { grid-column: 1 / -1; }
+.chart__figure { font-size: max(26px, var(--look-title1)); font-weight: 700; fill: var(--kit-text); }
+.chart__caption { font-size: var(--look-caption2); fill: var(--kit-muted); }
+.chart__label { font-size: var(--look-footnote); fill: var(--kit-muted); }
+.chart__bar-figure { font-size: var(--look-footnote); font-weight: 600; fill: var(--kit-text); }
+.chart__axis { font-size: var(--look-caption2); fill: var(--kit-muted); }
+.chart__grid { stroke: var(--kit-border); stroke-width: 1; }
+
+.chart__actual { fill: none; stroke: var(--kit-accent); stroke-width: 2.5; stroke-linejoin: round; }
+.chart__ideal {
+  fill: none;
+  stroke: var(--kit-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  opacity: .7;
+}
+.chart__point { fill: var(--kit-accent); }
+
+.legend {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-inline-end: 5px;
+  vertical-align: middle;
+  border-radius: var(--look-r-xs);
+}
+.legend--actual { background: var(--kit-accent); }
+.legend--ideal { background: var(--kit-muted); opacity: .7; }
+
+.milestones { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.milestones li { display: flex; align-items: center; gap: var(--look-row-gap); font-size: var(--look-body); }
+.milestones__diamond { color: var(--state-color, var(--kit-accent)); }
+.milestones__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.milestones__date { color: var(--kit-muted); font-size: var(--look-footnote); }
+
+/* ================================= GANTT ================================== */
+
+.zoom { display: flex; gap: 6px; }
+
+.gantt {
+  --gantt-header: 44px;
+  --gantt-list: 220px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--kit-border);
+  border-radius: var(--look-r-md);
+  background: var(--kit-panel);
+  /* Clip, not hidden: hidden makes the chart a box that scrolls, and the dates would stick to
+     it, which never moves, instead of to the page. Where clip isn't known, hidden stays. */
+  overflow: hidden;
+  overflow: clip;
+  /* Its bars, arrows and today line keep their order among themselves and no longer go over
+     what is outside the chart, such as the add bar sliding over it at the bottom. */
+  isolation: isolate;
+}
+
+/* --- the dates, on top while the page goes down (ganttFrame) --- */
+
+.gantt__top {
+  position: sticky;
+  top: calc(-1 * var(--main-top, 16px));
+  z-index: 1;
+  display: flex;
+  background: var(--kit-panel);
+}
+.gantt__dates {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.gantt__dates::-webkit-scrollbar { display: none; }
+
+/* Below them, the names and the canvas. Its own layer, so that a bar being dragged doesn't
+   go over the dates. */
+.gantt__main { display: flex; isolation: isolate; }
+
+/* --- fixed column on the left --- */
+
+.gantt__list {
+  /* The width goes on its own and not inside the `flex` shorthand: with var()
+     inside the shorthand, changing the variable in a media query doesn't
+     recompute flex-basis. */
+  flex: 0 0 auto;
+  width: var(--gantt-list);
+  border-right: 1px solid var(--kit-border);
+  background: var(--kit-panel);
+  z-index: 2;
+}
+.gantt__spacer {
+  flex: 0 0 auto;
+  width: var(--gantt-list);
+  height: var(--gantt-header);
+  border-right: 1px solid var(--kit-border);
+  border-bottom: 1px solid var(--kit-border);
+}
+.gantt__rows { list-style: none; margin: 0; padding: 0; }
+
+.gantt__row {
+  display: flex;
+  align-items: center;
+  padding-left: calc(10px + var(--indent, 0px));
+  padding-right: 8px;
+  font-size: var(--look-footnote);
+  cursor: pointer;
+}
+/* Must match the canvas striping, which shades the odd rows. */
+.gantt__row:nth-child(even of .gantt__row) { background: var(--kit-bg); }
+.gantt__row:hover { background: var(--kit-hover); }
+.gantt__row.is-open { background: var(--kit-accent-soft); font-weight: 600; }
+.gantt__row.is-done .gantt__row-text { text-decoration: line-through; color: var(--kit-muted); }
+.gantt__row-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* --- canvas --- */
+
+.gantt__canvas { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; }
+
+/* Two fingers on the chart don't zoom the page, nor does a double tap: the chart has its own scale
+   (Days, Weeks, Months), and a page zoomed in left the frame and its bars off screen. One finger
+   still scrolls every way. */
+.gantt, .gantt * { touch-action: pan-x pan-y; }
+
+/* --- the sideways scrollbar, at the foot of the view (ganttFrame) --- */
+
+/* Only with a mouse: a finger swipes the chart itself, and there the strip would be an empty band.
+   With it, the canvas's own scrollbar, at the very end of a long chart, goes. */
+.gantt__foot { display: none; }
+@media (pointer: fine) {
+  .gantt__foot {
+    position: sticky;
+    /* Just above the add bar, which sticks to the same foot (--gantt-foot, measured). */
+    bottom: var(--gantt-foot, 0px);
+    z-index: 1;
+    display: flex;
+    border-top: 1px solid var(--kit-border);
+    background: var(--kit-panel);
+  }
+  .gantt__canvas { scrollbar-width: none; }
+  .gantt__canvas::-webkit-scrollbar { display: none; }
+}
+.gantt__foot-spacer { flex: 0 0 auto; width: var(--gantt-list); border-right: 1px solid var(--kit-border); }
+/* A floor of height, for the scrollbars drawn over the content (macOS): in a box one pixel high
+   they would never show. */
+.gantt__scroll { flex: 1; min-width: 0; min-height: 12px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.gantt__track { height: 1px; }
+
+/* With a mouse, an empty spot of the chart is held and dragged to look around (connectPan). */
+@media (pointer: fine) {
+  .gantt__body { cursor: grab; }
+  .gantt__canvas.is-panning, .gantt__canvas.is-panning * { cursor: grabbing; }
+}
+
+.gantt__header {
+  height: var(--gantt-header);
+  border-bottom: 1px solid var(--kit-border);
+  background: var(--kit-panel);
+}
+.gantt__band { position: relative; height: 21px; }
+.gantt__band--top { border-bottom: 1px solid var(--kit-border); }
+.gantt__cell {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--kit-border);
+  font-size: var(--look-caption2);
+  color: var(--kit-muted);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gantt__band--top .gantt__cell {
+  justify-content: flex-start;
+  padding-left: 7px;
+  font-weight: 600;
+  /* Clip, not hidden: hidden would make the cell the box its label sticks to. */
+  overflow: clip;
+}
+/* The month's name stays at the strip's left edge while its month is in view, and the next one
+   pushes it out: a month that began off screen still says which it is (gantt.js, dateHeader). */
+.gantt__band--top .gantt__label { position: sticky; left: 7px; }
+.gantt__cell.is-weekend { opacity: .55; }
+
+.gantt__body { position: relative; }
+/* The weekends and day lines of the stretch in view (gantt.js, calendar): a box only to hold
+   them, which lays nothing out, so they are placed on the body as they always were. */
+.gantt__days { display: contents; }
+
+/* Stronger than before: at 5 % it could barely be seen and you had to look for it. */
+.gantt__weekend {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--kit-text) 11%, transparent);
+}
+.gantt__vline { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--kit-border); opacity: .55; }
+.gantt__row-band { position: absolute; left: 0; right: 0; background: var(--kit-bg); }
+
+.gantt__today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--kit-now);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.gantt__arrows { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 3; }
+.gantt__arrow { fill: none; stroke: var(--kit-muted); stroke-width: 1.4; opacity: .85; }
+.gantt__arrow.is-critical { stroke: var(--critical); stroke-width: 2; opacity: 1; }
+.gantt__arrowhead { fill: var(--kit-muted); }
+.gantt__arrowhead.is-critical { fill: var(--critical); }
+
+/* --- bars --- */
+
+.gantt__bar {
+  position: absolute;
+  z-index: 5;
+  border-radius: var(--look-r-xs);
+  /* The whole bar is the time span; the solid part, what is already done. */
+  background: color-mix(in srgb, var(--state-color) 30%, transparent);
+  border: 1px solid var(--state-color);
+  cursor: grab;
+  /* No touch-action: none. It made every swipe that began on a bar move it; now a finger scrolls
+     over the bars and picks one up only by holding it (gantt.js, afterHold). */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gantt__bar:hover { filter: brightness(1.15); }
+.gantt__bar.is-static { cursor: pointer; }
+.gantt__bar.is-dragging { cursor: grabbing; opacity: .8; z-index: 6; }
+.gantt__bar[data-zone="move"] { cursor: grab; }
+.gantt__bar[data-zone="start"], .gantt__bar[data-zone="end"] { cursor: ew-resize; }
+
+.gantt__progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--state-color);
+  border-radius: var(--look-r-xs) 0 0 var(--look-r-xs);
+}
+
+/* --- handles for linking --- */
+
+.gantt__handle {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin-top: -5.5px;
+  border: 2px solid var(--kit-panel);
+  border-radius: 50%;
+  background: var(--state-color);
+  cursor: crosshair;
+  opacity: 0;
+  transition: opacity .12s ease;
+  z-index: 7;
+}
+/* Just outside the bar, never over it: on its edges they covered the strip that changes the bar's
+   length (gantt.js, GRIP), and pressing there always pulled a link. From the bar's outer edge: the
+   dot 4 px out, an invisible ring (inside the dot's 2 px border) back to 1 px off the edge, so the
+   pointer goes from the bar to the dot without losing them, and the growth on hover from there
+   outwards, so it never reaches inside the bar either. */
+.gantt__handle--start { left: -16px; transform-origin: calc(100% + 3px) 50%; }
+.gantt__handle--end { right: -16px; transform-origin: -3px 50%; }
+.gantt__handle::after { content: ''; position: absolute; inset: -4px; }
+.gantt__handle--start::after { right: -5px; }
+.gantt__handle--end::after { left: -5px; }
+
+/* They show up when you get close to the bar. On a touch screen there is no
+   "getting close", so there they always stay visible: better a bit of noise than
+   an invisible feature, which has already happened twice in this project. */
+.gantt__bar:hover .gantt__handle { opacity: 1; }
+.gantt__handle:hover { opacity: 1; transform: scale(1.25); }
+
+@media (hover: none) {
+  .gantt__handle { opacity: .75; }
+}
+
+/* With a finger, the handles sit just outside the bar, with a wider invisible ring to hold: on its
+   edges they covered the stretch of bar that changes its length, and every try drew a link. */
+@media (hover: none) and (pointer: coarse) {
+  .gantt__handle--start { left: -22px; }
+  .gantt__handle--end { right: -22px; }
+  .gantt__handle::after { content: ''; position: absolute; inset: -9px; }
+}
+
+.gantt__body.is-linking { cursor: crosshair; }
+.gantt__rubber-band {
+  fill: none;
+  stroke: var(--kit-accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+
+.gantt__bar--phase {
+  border-radius: var(--look-r-xs);
+  background: var(--kit-muted);
+  border-color: var(--kit-muted);
+}
+.gantt__bar--phase .gantt__progress { background: var(--kit-text); border-radius: var(--look-r-xs) 0 0 var(--look-r-xs); }
+
+.gantt__bar--milestone {
+  border-radius: 2px;
+  background: var(--state-color);
+  transform: rotate(45deg);
+}
+
+/* The critical path is marked with an outline, not by changing the fill colour:
+   the colour already means the task's state and cannot mean two things. */
+.gantt__bar.is-critical { box-shadow: 0 0 0 2px var(--critical); }
+.gantt__bar.is-conflict { border-style: dashed; border-width: 2px; }
+
+.gantt__arrow.is-conflict { stroke: var(--state-overdue); stroke-dasharray: 4 3; opacity: 1; }
+
+@container projects (max-width: 780px) {
+  .gantt { --gantt-list: 140px; }
+  .gantt__row { font-size: var(--look-footnote); }
+}
+
+/* -------------------------- all projects at once -------------------------- */
+
+.gantt--overview { --gantt-list: 250px; }
+
+.gantt__row--project {
+  gap: 4px;
+  padding-left: 4px;
+  font-weight: 600;
+  border-left: 3px solid var(--project-color, var(--kit-accent));
+}
+.gantt__row--nested { padding-left: calc(10px + var(--indent, 0px)); font-size: var(--look-footnote); }
+
+.overview__toggle {
+  flex: 0 0 auto;
+  width: 22px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--kit-muted);
+  font-size: var(--look-caption);
+}
+.overview__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+.overview__name:hover { text-decoration: underline; }
+
+.gantt__bar--project {
+  border-radius: var(--look-r-xs);
+  background: color-mix(in srgb, var(--project-color) 30%, transparent);
+  border: 1px solid var(--project-color);
+  cursor: pointer;
+}
+.gantt__bar--project .gantt__progress { background: var(--project-color); border-radius: max(5px, var(--look-r-xs)) 0 0 max(5px, var(--look-r-xs)); }
+.gantt__bar--project.is-alert { box-shadow: 0 0 0 2px var(--state-overdue); }
+
+.overview__label {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--look-caption);
+  font-weight: 600;
+  color: var(--kit-text);
+  pointer-events: none;
+}
+
+@container projects (max-width: 780px) {
+  .gantt--overview { --gantt-list: 160px; }
+}
+
+/* ============================== ROW DRAGGING ============================== */
+/* The pointer, the card that says where it lands, the dashed gap and the row
+   lit up for "inside" are the kit's (drag.js, kit.css). */
+
+/* Dragging a task's name doesn't select its text. */
+.kit-draggable > [data-id] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The label that follows the pointer. It is the one that really says where it
+   will land: two pixels of difference decide between "after" and "inside",
+   and that must be readable before dropping, not discovered afterwards. */
+.drag-notice {
+  position: fixed;
+  /* At the corner, and taken to the pointer with transform (util.js, floatingNotice), on a layer
+     of its own: without one, following the pointer every frame cost the chart every other frame. */
+  top: 0;
+  left: 0;
+  will-change: transform;
+  z-index: 60;
+  max-width: min(320px, 70vw);
+  padding: 6px 10px;
+  border-radius: var(--look-r-md);
+  background: var(--kit-accent);
+  color: var(--kit-on-accent);
+  box-shadow: var(--kit-shadow);
+  font-size: var(--look-footnote);
+  line-height: 1.35;
+  pointer-events: none;
+}
+.drag-notice__what { display: block; }
+.drag-notice__where { display: block; opacity: .85; font-size: var(--look-caption); }
+
+/* ================================= CLEAN ================================== */
+/* The Clean look (<html data-look="clean">): the sizes above are the kit's --look-* variables,
+   and this is what only Clean changes besides. The view's large title is the kit's head. Bigger
+   text must not push a phone's view sideways: the add bar's field and the view's pills give way
+   at 320 px (the dashboard's cards do in every look, above). */
+:root[data-look="clean"] .card { border-radius: var(--look-r-lg); }
+
+:root[data-look="clean"] .dependencies__lag { width: 66px; }
+:root[data-look="clean"] .zoom { flex-wrap: wrap; }
+/* The sidebar's projects as an iPhone's lists: a dot in the project's colour in place of its emoji. */
+:root[data-look="clean"] .projects-nav__project .kit-nav__emoji {
+  width: 16px; height: 23px; align-self: flex-start; display: flex; align-items: center; justify-content: center; font-size: 0;
+}
+:root[data-look="clean"] .projects-nav__project .kit-nav__emoji::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--project-color, var(--kit-muted));
+}
+/* A shared one's mark, smaller and tucked into the dot's corner: the size the emoji's took covered it. */
+:root[data-look="clean"] .projects-nav__project .kit-nav__shared { width: 13px; height: 13px; inset-inline-end: -6px; inset-block-end: 0; }
+:root[data-look="clean"] .projects-nav__project .kit-nav__shared .kit-icon { width: 9px; height: 9px; }
+
+/* ------------------------- bring from other apps -------------------------- */
+/* Settings › Bring from other apps (import/import-section.js): the kit's stack spaces its lines,
+   so they keep no margins of their own, and a heading sits on its list. */
+.import-section > :is(p, h4, ul) { margin: 0; }
+.import-section > h4 { margin-top: 6px; font-weight: 600; }
+.import-section > h4 + ul { margin-top: -6px; }
+.import-list { display: grid; gap: 4px; margin: 0; padding-inline-start: 20px; }
+.import-error { color: var(--kit-danger); }

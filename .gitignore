@@ -1,0 +1,31 @@
+# Data and secrets: never in the repository.
+data/
+# Database of the development server (npm run dev). It is kept apart from data/
+# because that folder is the one the container mounts: see scripts/dev.js.
+data-dev/
+.env
+# Any other local environment file (.env.local, .env.bak...): only the example is tracked.
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+
+node_modules/
+*.log
+.DS_Store
+
+# Claude Code's local settings. They hold paths of this machine and the
+# server's own address, so they have no place in a shared history.
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Leftovers from tests and stray copies.
+tmp/
+
+# The common block of every Cronum repository: local tool settings and
+# credentials (Claude Code, Cloudflare), crash dumps and leftovers.
+.claude/
+.cloudflare/
+.dev.vars*
+*.stackdump

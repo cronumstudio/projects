@@ -1,0 +1,13 @@
+# Line endings always Unix style.
+#
+# This folder isn't only the repository: it is the one the container mounts and
+# runs. If git converted the files to the Windows format, the start would fail
+# with a "bad interpreter" impossible to understand, because Linux's interpreter
+# would find a carriage return at the end of the first line.
+* text=auto eol=lf
+
+*.png binary
+*.db binary
+
+# Spreadsheet fixtures kept byte for byte: Excel writes its CSV with Windows line ends.
+test/fixtures/sheets/*.csv -text

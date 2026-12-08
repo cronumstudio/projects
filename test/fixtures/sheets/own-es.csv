@@ -1,0 +1,10 @@
+EDT;Nombre;Comienzo;Fin;Duración;% completado;Predecesoras;Asignado a;Prioridad;Notas;Coste
+1;Reforma de la cocina;01/03/2027;22/03/2027;;;;;;;
+1.1;Diseño;01/03/2027;09/03/2027;;;;;;;
+1.1.1;Medir la cocina;01/03/2027;02/03/2027;2 días;100%;;Ana García;Alta;Con el medidor láser, dos veces.;0
+1.1.2;Elegir muebles;03/03/2027;;5 días;50%;1.1.1;Ana García;Media;;4800
+1.2;Obra;15/03/2027;22/03/2027;;;;;;;
+1.2.1;Quitar azulejos;15/03/2027;17/03/2027;3 días;0%;1.1.2FC+5 días;"Luis Pérez; Marta Ruiz";Media;;600
+1.2.2;Fontanería;18/03/2027;19/03/2027;2 días;0%;1.2.1CC+1 día;Luis Pérez;Urgente;Cortar el agua antes.;900
+1.2.3;Cocina terminada;22/03/2027;22/03/2027;0 días;0%;1.2.2;;;;
+2;Fiesta de inauguración;27/03/2027;27/03/2027;1 día;0%;1.2.3FC+4 días;Marta Ruiz;Baja;;150

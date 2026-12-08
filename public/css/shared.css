@@ -1,0 +1,160 @@
+/* A project's public page (shared.html, js/shared-page.js), over the kit's tokens and base
+   (suite/tokens.css, suite/kit.css): Cronum's cream ground and ink, the project's own colour for
+   its bars and progress, and the yolk only for "now", the line of today. One column, a roadmap:
+   the project, its timeline, its phases with their tasks. Nothing scrolls sideways: the
+   timeline's bars are shares of its width, and long titles wrap. */
+
+/* The page's frame (its ground, the column, the bar, the hero, the footer, embedded, gone) is the kit's
+   (suite/public-page.css, linked before this sheet, with the bar that stays inside a phone's
+   screen); this one draws the roadmap, a little wider. */
+.sp {
+  --project: var(--cr-product-projects, #C2389E);
+  --sp-accent: var(--project);
+  --sp-color: var(--project);
+  max-width: 760px;
+}
+.sp-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------------------------------- hero ---------------------------------- */
+
+.sp-hero__progress { max-width: 420px; margin: 22px auto 0; }
+
+/* The hero, its mark, name, badge and numbers, are the kit's (public-page.css), in the project's
+   colour; a project has more numbers, some of them dates: they wrap, a little smaller. */
+.sp-stats { grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); }
+.sp-stat__n { font-size: clamp(22px, 5.6vw, 30px); overflow-wrap: anywhere; text-align: center; }
+.sp-stat__note { font-size: 12px; font-weight: 600; color: var(--kit-danger); }
+
+/* -------------------------------- progress -------------------------------- */
+
+.sp-progress {
+  display: block; height: 6px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in oklab, var(--project) 14%, var(--kit-border));
+}
+.sp-progress__fill { display: block; height: 100%; border-radius: inherit; background: var(--project); }
+.sp-progress--big { height: 10px; }
+.sp-progress--small { height: 4px; grid-column: 2; margin-top: 6px; }
+
+/* -------------------------------- sections -------------------------------- */
+
+.sp-chip {
+  display: inline-block; max-width: 100%;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, var(--project) 13%, var(--kit-panel));
+  color: var(--project);
+  white-space: nowrap; vertical-align: middle;
+}
+.sp-chip.is-now { background: color-mix(in oklab, var(--kit-now) 22%, var(--kit-panel)); color: var(--kit-now-text, var(--kit-text)); }
+.sp-chip.is-late { background: color-mix(in oklab, #c43d3d 14%, var(--kit-panel)); color: #c43d3d; }
+.sp-empty { color: var(--kit-muted); text-align: center; margin: 8px 0; }
+
+/* -------------------------------- timeline -------------------------------- */
+
+.sp-tl__panel {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: 16px;
+  padding: 12px 14px 10px;
+}
+.sp-tl__ends {
+  display: flex; justify-content: space-between; gap: 8px;
+  font-size: 12px; color: var(--kit-muted); margin-bottom: 8px;
+}
+.sp-tl__rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sp-tl__row { display: grid; gap: 4px; min-width: 0; }
+.sp-tl__label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; font-size: 13.5px; }
+.sp-tl__title { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-tl__dates { flex: none; color: var(--kit-muted); font-size: 12px; }
+.sp-tl__track {
+  position: relative; display: block; height: 14px; border-radius: 999px;
+  background: color-mix(in oklab, var(--kit-border) 55%, transparent);
+}
+.sp-tl__bar {
+  position: absolute; top: 0; bottom: 0; min-width: 6px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in oklab, var(--project) 30%, var(--kit-panel));
+}
+.sp-tl__fill { display: block; height: 100%; background: var(--project); }
+.sp-tl__bar.is-done { opacity: 0.55; }
+.sp-tl__bar.is-late { box-shadow: inset 0 0 0 1.5px #c43d3d; }
+.sp-tl__diamond, .sp-task__diamond {
+  width: 12px; height: 12px; transform: rotate(45deg);
+  border: 2px solid var(--project); background: var(--kit-panel); border-radius: 2px;
+}
+.sp-tl__diamond { position: absolute; top: 1px; margin-left: -6px; }
+.sp-tl__diamond.is-done, .sp-task__diamond.is-done { background: var(--project); }
+/* Today's and the target's lines, in every track at the same share of it. */
+.sp-tl__line { position: absolute; z-index: 1; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 2px; }
+.sp-tl__line.is-today { background: var(--kit-now); }
+.sp-tl__line.is-target { background: repeating-linear-gradient(var(--project) 0 4px, transparent 4px 7px); }
+.sp-tl__legend { display: flex; gap: 14px; justify-content: flex-end; margin: 10px 0 0; font-size: 12px; color: var(--kit-muted); }
+.sp-tl__key::before {
+  content: ''; display: inline-block; width: 10px; height: 3px; border-radius: 2px;
+  margin-inline-end: 6px; vertical-align: middle;
+}
+.sp-tl__key.is-today::before { background: var(--kit-now); }
+.sp-tl__key.is-target::before { background: var(--project); }
+
+/* On a wide screen, the label beside its track; on a narrow one, over it. */
+@media (min-width: 640px) {
+  .sp-tl__ends { margin-left: calc(34% + 12px); }
+  .sp-tl__row { grid-template-columns: 34% minmax(0, 1fr); gap: 12px; align-items: center; }
+  .sp-tl__label { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+/* --------------------------------- phases --------------------------------- */
+
+.sp-phases__list { display: grid; gap: 14px; }
+.sp-phase {
+  background: var(--kit-panel);
+  border: 1px solid var(--kit-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px -26px rgb(0 0 0 / 0.35);
+  min-width: 0;
+}
+.sp-phase__head { display: grid; gap: 6px; margin-bottom: 12px; }
+.sp-phase.is-loose { padding-top: 10px; }
+.sp-phase__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sp-phase__title {
+  margin: 0; font-family: var(--cr-font-display); font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; min-width: 0;
+}
+.sp-phase__done { color: var(--project); margin-inline-end: 6px; }
+.sp-phase__pct { flex: none; font-weight: 700; color: var(--project); }
+.sp-phase__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--kit-muted); }
+
+.sp-tasks { list-style: none; margin: 0; padding: 0; display: grid; }
+.sp-task {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 10px; align-items: start;
+  padding: 9px 0 9px calc(var(--depth, 0) * 18px);
+  border-top: 1px solid color-mix(in oklab, var(--kit-border) 70%, transparent);
+  min-width: 0;
+}
+.sp-tasks .sp-task:first-child { border-top: 0; }
+.sp-task__check {
+  width: 18px; height: 18px; margin-top: 1px; border-radius: 50%;
+  border: 2px solid color-mix(in oklab, var(--project) 45%, var(--kit-border));
+  display: grid; place-items: center;
+}
+.sp-task__check.is-done { background: var(--project); border-color: var(--project); }
+.sp-task__check.is-done::after {
+  content: ''; width: 5px; height: 9px; margin-top: -2px;
+  border: solid var(--kit-panel); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.sp-task__diamond { margin: 4px 0 0 3px; }
+.sp-task__body { min-width: 0; display: grid; gap: 2px; }
+.sp-task__title { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.sp-task.is-done .sp-task__title { color: var(--kit-muted); }
+.sp-task.is-phase .sp-task__title { font-weight: 650; }
+.sp-task__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--kit-muted); }
+.sp-task__pct { font-weight: 600; color: var(--project); }
+
+/* -------------------------------- embedded -------------------------------- */
+
+/* Embedded where its owner's plan doesn't allow it: the kit's card (with the foot under it), in the
+   middle of the frame, a little narrower. */
+.sp-refused { max-width: 340px; margin: 12vh auto 0; }
+.sp-refused p { font-size: 14px; }

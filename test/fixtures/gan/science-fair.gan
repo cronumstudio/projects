@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A school's science fair, written by hand in the shape GanttProject 2.8 saves (its TaskSaver,
+  CalendarSaver and AssignmentSaver), to try what its own sample file doesn't have: holidays that
+  fall inside tasks, one that comes back every year, a Saturday worked, a phase four levels deep,
+  every link type with lags, a loop, a link to nothing, someone responsible and people by load,
+  a custom column, a link URL-encoded, a baseline, costs and a vacation.
+
+  March 2027 starts on a Monday. Holidays: Friday 19 March (this year only) and 1 April (every
+  year). Saturday 27 March is worked; the note on 10 March changes nothing.
+-->
+<project name="Science fair" company="Example School" webLink="http://" view-date="2027-03-01" view-index="0" gantt-divider-location="300" resource-divider-location="300" version="2.8.10" locale="es_ES">
+    <description><![CDATA[The school's science fair, in the gym.]]></description>
+    <view zooming-state="default:2" id="gantt-chart">
+        <field id="tpd3" name="Name" width="200" order="0"/>
+        <field id="tpd4" name="Begin date" width="80" order="1"/>
+        <field id="tpd5" name="End date" width="80" order="2"/>
+    </view>
+    <view id="resource-table">
+        <field id="0" name="Name" width="200" order="0"/>
+        <field id="1" name="Default role" width="100" order="1"/>
+    </view>
+    <calendars>
+        <day-types>
+            <day-type id="0"/>
+            <day-type id="1"/>
+            <default-week id="1" name="default" sun="1" mon="0" tue="0" wed="0" thu="0" fri="0" sat="1"/>
+            <only-show-weekends value="false"/>
+            <overriden-day-types/>
+            <days/>
+        </day-types>
+        <date year="2027" month="3" date="19" type="HOLIDAY"><![CDATA[Local holiday]]></date>
+        <date year="" month="4" date="1" type="HOLIDAY"/>
+        <date year="2027" month="3" date="27" type="WORKING_DAY"/>
+        <date year="2027" month="3" date="10" type="NEUTRAL"><![CDATA[Parents' evening]]></date>
+    </calendars>
+    <tasks empty-milestones="true">
+        <taskproperties>
+            <taskproperty id="tpd0" name="type" type="default" valuetype="icon"/>
+            <taskproperty id="tpd1" name="priority" type="default" valuetype="icon"/>
+            <taskproperty id="tpd2" name="info" type="default" valuetype="icon"/>
+            <taskproperty id="tpd3" name="name" type="default" valuetype="text"/>
+            <taskproperty id="tpd4" name="begindate" type="default" valuetype="date"/>
+            <taskproperty id="tpd5" name="enddate" type="default" valuetype="date"/>
+            <taskproperty id="tpd6" name="duration" type="default" valuetype="int"/>
+            <taskproperty id="tpd7" name="completion" type="default" valuetype="int"/>
+            <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
+            <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
+            <taskproperty id="tpc0" name="Room" type="custom" valuetype="text" defaultvalue=""/>
+            <taskproperty id="tpc1" name="Is done" type="custom" valuetype="boolean" defaultvalue="false">
+                <simple-select select="completion=100"/>
+            </taskproperty>
+        </taskproperties>
+        <task id="1" name="Planning" color="#8cb6ce" meeting="false" start="2027-03-01" duration="10" complete="60" expand="true">
+            <task id="2" name="Choose the theme" color="#8cb6ce" meeting="false" start="2027-03-01" duration="3" complete="100" priority="2" expand="true">
+                <depend id="7" type="2" difference="0" hardness="Strong"/>
+                <customproperty taskproperty-id="tpc1" value="true"/>
+            </task>
+            <task id="3" name="Book the gym" color="#8cb6ce" meeting="false" start="2027-03-04" duration="2" complete="50" thirdDate="2027-03-04" thirdDate-constraint="1" priority="4" webLink="https%3A%2F%2Fexample.com%2Fgym" expand="true">
+                <notes><![CDATA[Ask the caretaker for the keys.]]></notes>
+                <depend id="4" type="2" difference="2" hardness="Strong"/>
+            </task>
+            <task id="4" name="Invite the families" color="#8cb6ce" meeting="false" start="2027-03-09" duration="4" complete="0" priority="3" expand="true">
+                <depend id="3" type="2" difference="0" hardness="Rubber"/>
+                <customproperty taskproperty-id="tpc0" value="Hall B"/>
+            </task>
+        </task>
+        <task id="5" name="Projects" color="#8cb6ce" meeting="false" start="2027-03-15" duration="14" complete="0" expand="true">
+            <depend id="12" type="2" difference="0" hardness="Strong"/>
+            <task id="6" name="Build the stands" color="#8cb6ce" meeting="false" start="2027-03-15" duration="13" complete="0" expand="true">
+                <task id="7" name="Wood and paint" color="#8cb6ce" meeting="false" start="2027-03-15" duration="10" complete="0" expand="true">
+                    <task id="8" name="Buy wood" color="#8cb6ce" meeting="false" start="2027-03-15" duration="5" complete="0" expand="true">
+                        <depend id="9" type="1" difference="1" hardness="Strong"/>
+                    </task>
+                    <task id="9" name="Paint the stands" color="#8cb6ce" meeting="false" start="2027-03-23" duration="5" complete="0" expand="true">
+                        <depend id="10" type="3" difference="-1" hardness="Strong"/>
+                    </task>
+                </task>
+                <task id="10" name="Set up the stands" color="#8cb6ce" meeting="false" start="2027-03-29" duration="3" complete="0" expand="true">
+                    <depend id="11" type="4" difference="0" hardness="Strong"/>
+                </task>
+            </task>
+            <task id="11" name="Rehearsal" color="#8cb6ce" meeting="false" start="2027-03-31" duration="2" complete="0" cost-manual-value="150" cost-calculated="false" expand="true"/>
+        </task>
+        <task id="12" name="Fair day" color="#000000" meeting="true" start="2027-04-05" duration="0" complete="0" expand="true">
+            <depend id="99" type="2" difference="0" hardness="Strong"/>
+        </task>
+    </tasks>
+    <resources>
+        <resource id="0" name="Ana García" function="Default:0" contacts="ana@example.com" phone=""/>
+        <resource id="1" name="Luis Pérez" function="Default:0" contacts="" phone="">
+            <rate name="standard" value="20"/>
+        </resource>
+        <resource id="2" name="Marta Ruiz" function="Default:0" contacts="+00 000 000 000" phone=""/>
+    </resources>
+    <allocations>
+        <allocation task-id="2" resource-id="0" function="Default:0" responsible="true" load="100.0"/>
+        <allocation task-id="4" resource-id="2" function="Default:0" responsible="false" load="50.0"/>
+        <allocation task-id="4" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="8" resource-id="1" function="Default:0" responsible="false" load="100.0"/>
+        <allocation task-id="8" resource-id="2" function="Default:0" responsible="true" load="50.0"/>
+        <allocation task-id="9" resource-id="2" function="Default:0" responsible="true" load="100.0"/>
+    </allocations>
+    <vacations>
+        <vacation start="2027-03-22" end="2027-03-24" resourceid="1"/>
+    </vacations>
+    <previous>
+        <previous-tasks name="First plan">
+            <previous-task id="2" start="2027-03-01" duration="2" meeting="false" super="false"/>
+            <previous-task id="3" start="2027-03-03" duration="2" meeting="false" super="false"/>
+        </previous-tasks>
+    </previous>
+    <roles roleset-name="Default"/>
+</project>

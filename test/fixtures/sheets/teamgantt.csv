@@ -1,0 +1,9 @@
+Type,WBS,Name,Start Date,End Date,Percent Complete,Assigned To,Dependencies,Notes
+group,1,Garden,2027-04-05,2027-04-23,,,,
+task,1.1,Clear the beds,2027-04-05,2027-04-07,100,Ana García,,
+task,1.2,Buy the plants,2027-04-08,2027-04-08,50,Luis Pérez,1.1,Tomatoes and herbs.
+task,1.3,Plant,2027-04-12,2027-04-16,0,"Ana García, Luis Pérez",1.2,
+milestone,1.4,Garden ready,2027-04-23,2027-04-23,0,,1.3,
+group,2,Shed,2027-04-12,2027-04-21,,,,
+task,2.1,Paint the shed,2027-04-12,2027-04-14,0,Marta Ruiz,,
+task,2.2,Fix the door,2027-04-19,2027-04-21,0,Marta Ruiz,2.1,
